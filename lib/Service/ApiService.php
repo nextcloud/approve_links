@@ -16,12 +16,14 @@ use Exception;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ServerException;
 use OCA\ApproveLinks\AppInfo\Application;
+use OCA\ApproveLinks\AuditLog\Operation;
 use OCA\ApproveLinks\Db\Link;
 use OCA\ApproveLinks\Db\LinkMapper;
 use OCA\ApproveLinks\SignatureException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
@@ -41,6 +43,7 @@ class ApiService {
 		private IUrlGenerator $urlGenerator,
 		private LinkMapper $linkMapper,
 		IClientService $clientService,
+		private IEventDispatcher $eventDispatcher,
 	) {
 		$this->client = $clientService->newClient();
 	}
@@ -101,6 +104,12 @@ class ApiService {
 			throw new Exception('link_too_long');
 		}
 
+		$this->eventDispatcher->dispatchTyped(Operation::LinkCreated->event('Approval link %s was created with approve callback %s and reject callback %s', [
+			'linkId' => $linkEntity->getId(),
+			'approveCallbackUri' => self::withoutQuery($approveCallbackUri),
+			'rejectCallbackUri' => self::withoutQuery($rejectCallbackUri),
+		]));
+
 		return $link;
 	}
 
@@ -125,7 +134,12 @@ class ApiService {
 			$this->checkDoneAt($id);
 			$this->setDoneAt($id);
 		}
-		return $this->request($approveCallbackUri);
+		$result = $this->request($approveCallbackUri);
+		$this->eventDispatcher->dispatchTyped(Operation::LinkApproved->event('Approval link %s was approved and its approve callback %s was requested', [
+			'linkId' => $id,
+			'callbackUri' => self::withoutQuery($approveCallbackUri),
+		]));
+		return $result;
 	}
 
 	/**
@@ -149,7 +163,12 @@ class ApiService {
 			$this->checkDoneAt($id);
 			$this->setDoneAt($id);
 		}
-		return $this->request($rejectCallbackUri);
+		$result = $this->request($rejectCallbackUri);
+		$this->eventDispatcher->dispatchTyped(Operation::LinkRejected->event('Approval link %s was rejected and its reject callback %s was requested', [
+			'linkId' => $id,
+			'callbackUri' => self::withoutQuery($rejectCallbackUri),
+		]));
+		return $result;
 	}
 
 	/**
@@ -238,5 +257,12 @@ class ApiService {
 			$this->logger->warning('ApproveLinks API error : ' . $e->getMessage(), ['app' => Application::APP_ID]);
 			throw $e;
 		}
+	}
+
+	/**
+	 * Returns the URI without its query string and fragment.
+	 */
+	private static function withoutQuery(string $uri): string {
+		return preg_replace('/[?#].*/s', '', $uri) ?? '';
 	}
 }
