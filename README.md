@@ -18,3 +18,13 @@ You must provide the following parameters:
 * approveCallbackUri: (string, required) The callback URI to request when the `approve` button is clicked
 * rejectCallbackUri: (string, required) The callback URI to request when the `reject` button is clicked
 * description: (string, required) The description displayed in the approval page
+
+## Audit log
+
+When the `admin_audit` app is enabled, these actions are written to the audit log. On Nextcloud 36 and later each entry carries the operation id.
+
+| Operation | Logged when |
+| --- | --- |
+| `approve_links.link.created` | An authorized user generates an approval link (link id and callback URIs) |
+| `approve_links.link.approved` | A link is approved and its approve callback was requested successfully |
+| `approve_links.link.rejected` | A link is rejected and its reject callback was requested successfully |

@@ -23,7 +23,7 @@
     "require-dev": {
         "nextcloud/coding-standard": "^1.1",
         "nextcloud/ocp": "dev-master",
-        "phpunit/phpunit": "^9.5",
+        "phpunit/phpunit": "^10.5",
         "nextcloud/openapi-extractor": "^1.6.0"
     },
     "config": {

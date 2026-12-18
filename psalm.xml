@@ -3,6 +3,7 @@
 	errorBaseline="tests/psalm-baseline.xml"
 	errorLevel="4"
 	findUnusedBaselineEntry="true"
+	findUnusedIssueHandlerSuppression="false"
 	findUnusedCode="false"
 	resolveFromConfigFile="true"
 	ensureOverrideAttribute="false"
