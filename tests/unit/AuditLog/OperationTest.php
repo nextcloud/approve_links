@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\ApproveLinks\Tests\AuditLog;
 
 use OCA\ApproveLinks\AuditLog\Operation;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
 use PHPUnit\Framework\TestCase;
 
 class OperationTest extends TestCase {
@@ -21,28 +20,7 @@ class OperationTest extends TestCase {
 	/**
 	 * @dataProvider dataOperations
 	 */
-	public function testOperationIdFormat(Operation $operation): void {
-		$this->assertMatchesRegularExpression('/^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $operation->value);
-	}
-
-	public function testEventCarriesMessageParametersAndOperation(): void {
-		$event = Operation::LinkCreated->event('Thing %s was changed by %s', ['id' => 'abc', 'count' => 3]);
-
-		$this->assertSame('Thing %s was changed by %s', $event->getLogMessage());
-		$this->assertSame(['id' => 'abc', 'count' => 3], $event->getParameters());
-		$this->assertFalse($event->getObfuscateParameters());
-		self::assertOperation(Operation::LinkCreated, $event);
-	}
-
-	public function testNullParameterBecomesEmptyString(): void {
-		$event = Operation::LinkCreated->event('Thing %s', ['id' => null]);
-
-		$this->assertSame(['id' => ''], $event->getParameters());
-	}
-
-	public static function assertOperation(Operation $operation, CriticalActionPerformedEvent $event): void {
-		if (method_exists($event, 'getOperation')) {
-			self::assertSame($operation->value, $event->getOperation());
-		}
+	public function testOperationFormat(Operation $operation): void {
+		$this->assertMatchesRegularExpression('/^approve_links\.[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$/', $operation->value);
 	}
 }

@@ -16,6 +16,7 @@ use Exception;
 use GuzzleHttp\Exception\ClientException;
 use GuzzleHttp\Exception\ServerException;
 use OCA\ApproveLinks\AppInfo\Application;
+use OCA\ApproveLinks\AuditLog\AuditLogger;
 use OCA\ApproveLinks\AuditLog\Operation;
 use OCA\ApproveLinks\Db\Link;
 use OCA\ApproveLinks\Db\LinkMapper;
@@ -23,7 +24,6 @@ use OCA\ApproveLinks\SignatureException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\IL10N;
@@ -43,7 +43,7 @@ class ApiService {
 		private IUrlGenerator $urlGenerator,
 		private LinkMapper $linkMapper,
 		IClientService $clientService,
-		private IEventDispatcher $eventDispatcher,
+		private AuditLogger $auditLogger,
 	) {
 		$this->client = $clientService->newClient();
 	}
@@ -104,11 +104,11 @@ class ApiService {
 			throw new Exception('link_too_long');
 		}
 
-		$this->eventDispatcher->dispatchTyped(Operation::LinkCreated->event('Approval link %s was created with approve callback %s and reject callback %s', [
+		$this->auditLogger->log(Operation::LinkCreated, 'Approval link %s was created', [
 			'linkId' => $linkEntity->getId(),
 			'approveCallbackUri' => self::withoutQuery($approveCallbackUri),
 			'rejectCallbackUri' => self::withoutQuery($rejectCallbackUri),
-		]));
+		]);
 
 		return $link;
 	}
@@ -135,10 +135,10 @@ class ApiService {
 			$this->setDoneAt($id);
 		}
 		$result = $this->request($approveCallbackUri);
-		$this->eventDispatcher->dispatchTyped(Operation::LinkApproved->event('Approval link %s was approved and its approve callback %s was requested', [
+		$this->auditLogger->log(Operation::LinkApproved, 'Approval link %s was approved and its approve callback was requested', [
 			'linkId' => $id,
 			'callbackUri' => self::withoutQuery($approveCallbackUri),
-		]));
+		]);
 		return $result;
 	}
 
@@ -164,10 +164,10 @@ class ApiService {
 			$this->setDoneAt($id);
 		}
 		$result = $this->request($rejectCallbackUri);
-		$this->eventDispatcher->dispatchTyped(Operation::LinkRejected->event('Approval link %s was rejected and its reject callback %s was requested', [
+		$this->auditLogger->log(Operation::LinkRejected, 'Approval link %s was rejected and its reject callback was requested', [
 			'linkId' => $id,
 			'callbackUri' => self::withoutQuery($rejectCallbackUri),
-		]));
+		]);
 		return $result;
 	}
 
