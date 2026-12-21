@@ -79,7 +79,6 @@ import { generateOcsUrl } from '@nextcloud/router'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import '@nextcloud/dialogs/style.css'
 import axios from '@nextcloud/axios'
-import '@nextcloud/dialogs/style.css'
 
 export default {
 	name: 'ApprovePage',
