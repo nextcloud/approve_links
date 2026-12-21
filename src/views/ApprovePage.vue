@@ -77,6 +77,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 
 import { generateOcsUrl } from '@nextcloud/router'
 import { showError, showSuccess } from '@nextcloud/dialogs'
+import '@nextcloud/dialogs/style.css'
 import axios from '@nextcloud/axios'
 import '@nextcloud/dialogs/style.css'
 
