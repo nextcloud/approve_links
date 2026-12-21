@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## 1.6.0 - 2026-12-21
+
+### Added
+- NC36 support @janepie
+- audit logging @AndyScherzinger [#66](https://github.com/nextcloud/approve_links/pull/66)
+
+### Changed
+- updated dependencies @janepie
+
 ## 1.5.0 – 2026-07-21
 
 ### Changed
