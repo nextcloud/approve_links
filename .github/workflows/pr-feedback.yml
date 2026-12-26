@@ -12,7 +12,7 @@ jobs:
         id: scrape
         with:
           website: 'https://nextcloud.com/team/'
-      - uses: marcelklehr/pr-feedback-action@601109aa729eb4c8d6d0ece7567b9d4901db4aef
+      - uses: marcelklehr/pr-feedback-action@4738cf661995d96df3512409ec17c900a4081d33
         with:
           feedback-message: |
             Hello there,
